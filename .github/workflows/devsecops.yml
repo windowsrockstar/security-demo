@@ -32,8 +32,10 @@ jobs:
       - name: Build the Docker image
         run: docker build . --file Dockerfile --tag my-app:latest
 
+      # CORRECTED STEP:
       - name: Scan image with Grype
-        uses: anchore/grype-action@v3
+        uses: anchore/scan-action@v3  # Use 'scan-action', not 'grype-action'
         with:
           image: "my-app:latest"
-          fail-on-severity: "high" # Fail the pipeline if High/Critical risks are found
+          fail-build: true            # Set this to true to fail the pipeline
+          severity-cutoff: "high"     # Fail if 'high' or 'critical' are found
