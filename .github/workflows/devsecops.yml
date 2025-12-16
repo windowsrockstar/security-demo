@@ -1,0 +1,39 @@
+name: DevSecOps Pipeline
+
+on: [push]
+
+jobs:
+  # JOB 1: SAST Scan (CodeQL)
+  # Checks your written code for logic/security flaws
+  sast-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v2
+        with:
+          languages: python
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v2
+
+  # JOB 2: SCA Scan (Grype)
+  # Checks your Docker image and libraries for known CVEs
+  sca-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Build the Docker image
+        run: docker build . --file Dockerfile --tag my-app:latest
+
+      - name: Scan image with Grype
+        uses: anchore/grype-action@v3
+        with:
+          image: "my-app:latest"
+          fail-on-severity: "high" # Fail the pipeline if High/Critical risks are found
